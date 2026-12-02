@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <!-- Solo se descargan los íconos que se usan. Si agregás uno nuevo, sumalo a icon_names (en orden alfabético). -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=build,check_circle,close,code,database,dns,download,inventory_2,link,mail,menu,person,terminal,visibility,work&display=block" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=build,check_circle,chevron_left,chevron_right,close,code,database,dns,download,inventory_2,link,mail,menu,person,photo_library,terminal,visibility,work&display=block" rel="stylesheet"/>
 
   <!-- CSS generado con Tailwind: se edita src/input.css y se corre "npm run build" -->
   <link rel="stylesheet" href="css/styles.css">
@@ -301,7 +301,9 @@
       <!-- Projects Section -->
       <!--
         Para cada proyecto, cuando tengas el link:
-        reemplazá el <span ... aria-disabled="true">...Pronto</span> por un <a> igual al de "Ver Demo" de Malla UNGS.
+        reemplazá el <span ... aria-disabled="true">...pronto</span> por un <a> igual al de "Ver Demo" de Malla UNGS.
+        Para mostrar capturas en vez de demo: usá un <button data-gallery="nombre"> como el de redes
+        y agregá las imágenes en GALLERIES, en el script del final.
       -->
       <section class="py-16 px-6 border-t border-slate-200 dark:border-slate-800" id="projects">
         <div class="max-w-7xl mx-auto">
@@ -354,11 +356,11 @@
             <article class="group bg-white dark:bg-slate-800/30 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
               <div class="aspect-video relative overflow-hidden">
                 <img
-                  alt="Imagen ilustrativa del sistema de switches y puertos"
-                  class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-                  src="img/foto2.webp"
-                  width="638"
-                  height="346"
+                  alt="Captura del sistema de redes: lista de switches y trunks del switch core"
+                  class="object-cover object-top w-full h-full group-hover:scale-105 transition-transform duration-500"
+                  src="img/redes/redes-1-core.webp"
+                  width="1440"
+                  height="810"
                   loading="lazy"
                   decoding="async"
                 />
@@ -381,10 +383,10 @@
                     <span class="material-symbols-outlined text-base" aria-hidden="true">code</span>
                     Código pronto
                   </span>
-                  <span aria-disabled="true" class="flex items-center justify-center gap-2 bg-primary/40 text-white/60 py-2.5 rounded-lg text-sm font-bold cursor-not-allowed">
-                    <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
-                    Demo pronto
-                  </span>
+                  <button type="button" data-gallery="redes" class="flex items-center justify-center gap-2 bg-primary text-white py-2.5 rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors">
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">photo_library</span>
+                    Ver capturas
+                  </button>
                 </div>
               </div>
             </article>
@@ -558,7 +560,117 @@
 
   </div>
 
+  <!-- Galería de capturas -->
+  <dialog id="gallery" class="w-[calc(100%-2rem)] max-w-5xl bg-transparent p-0 text-white backdrop:bg-black/85 backdrop:backdrop-blur-sm" aria-labelledby="gallery-title">
+    <div class="flex items-center justify-between gap-4 mb-3">
+      <h3 id="gallery-title" class="text-lg font-bold"></h3>
+      <button id="gallery-close" type="button" class="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Cerrar galería">
+        <span class="material-symbols-outlined block" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <figure>
+      <div class="relative flex items-center justify-center rounded-xl overflow-hidden bg-[#1a1a1c]">
+        <img id="gallery-img" class="max-h-[72vh] w-auto object-contain" alt="">
+
+        <button id="gallery-prev" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-black/80 transition-colors" aria-label="Captura anterior">
+          <span class="material-symbols-outlined block" aria-hidden="true">chevron_left</span>
+        </button>
+        <button id="gallery-next" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-black/80 transition-colors" aria-label="Captura siguiente">
+          <span class="material-symbols-outlined block" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+
+      <figcaption class="mt-3 flex items-start justify-between gap-4 text-sm text-slate-300">
+        <span id="gallery-caption"></span>
+        <span id="gallery-count" class="shrink-0 text-slate-400" aria-live="polite"></span>
+      </figcaption>
+    </figure>
+
+    <p class="mt-1 text-xs text-slate-500">Capturas con datos de ejemplo.</p>
+  </dialog>
+
   <script>
+    // Galerías de capturas: cada botón con data-gallery="<clave>" abre la galería de esa clave
+    const GALLERIES = {
+      redes: {
+        title: "Sistema para gestionar switches y puertos",
+        images: [
+          {
+            src: "img/redes/redes-1-core.webp",
+            alt: "Lista de switches y trunks del switch core",
+            caption: "Switch core con sus trunks hacia cada piso y edificio. Cada switch muestra su estado de ping.",
+          },
+          {
+            src: "img/redes/redes-2-puertos.webp",
+            alt: "Tabla de puertos de un switch de acceso con estado, ping, equipo conectado, IP y VLANs",
+            caption: "Puertos de un switch de acceso: estado, ping en paralelo, equipo conectado, IP y VLANs.",
+          },
+          {
+            src: "img/redes/redes-3-vlans.webp",
+            alt: "Formulario para editar un puerto con native VLAN y VLANs tagged",
+            caption: "Edición de un puerto: native VLAN y VLANs tagged, con validación para que no se repitan.",
+          },
+          {
+            src: "img/redes/redes-4-trunk.webp",
+            alt: "Formulario para configurar un trunk eligiendo el switch y el puerto remoto",
+            caption: "Trunk entre switches: se elige el switch y el puerto remoto, y el enlace queda registrado en los dos extremos.",
+          },
+        ],
+      },
+    };
+
+    const gallery = document.getElementById("gallery");
+    const galleryImg = document.getElementById("gallery-img");
+    const galleryTitle = document.getElementById("gallery-title");
+    const galleryCaption = document.getElementById("gallery-caption");
+    const galleryCount = document.getElementById("gallery-count");
+    let currentGallery = null;
+    let currentIndex = 0;
+
+    function showImage(index) {
+      const images = currentGallery.images;
+      currentIndex = (index + images.length) % images.length;
+      const img = images[currentIndex];
+      galleryImg.src = img.src;
+      galleryImg.alt = img.alt;
+      galleryCaption.textContent = img.caption;
+      galleryCount.textContent = `${currentIndex + 1} / ${images.length}`;
+      // Precarga la siguiente para que el cambio sea instantáneo
+      new Image().src = images[(currentIndex + 1) % images.length].src;
+    }
+
+    function openGallery(key) {
+      currentGallery = GALLERIES[key];
+      if (!currentGallery) return;
+      galleryTitle.textContent = currentGallery.title;
+      showImage(0);
+      document.documentElement.classList.add("overflow-hidden");
+      gallery.showModal();
+    }
+
+    document.querySelectorAll("[data-gallery]").forEach((btn) => {
+      btn.addEventListener("click", () => openGallery(btn.dataset.gallery));
+    });
+
+    document.getElementById("gallery-prev").addEventListener("click", () => showImage(currentIndex - 1));
+    document.getElementById("gallery-next").addEventListener("click", () => showImage(currentIndex + 1));
+    document.getElementById("gallery-close").addEventListener("click", () => gallery.close());
+
+    // Cerrar al hacer clic afuera de la imagen (sobre el fondo oscuro)
+    gallery.addEventListener("click", (e) => {
+      if (e.target === gallery) gallery.close();
+    });
+
+    gallery.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") showImage(currentIndex - 1);
+      if (e.key === "ArrowRight") showImage(currentIndex + 1);
+    });
+
+    gallery.addEventListener("close", () => {
+      document.documentElement.classList.remove("overflow-hidden");
+    });
+
     // Menú móvil
     const menuBtn = document.getElementById("menu-btn");
     const mobileMenu = document.getElementById("mobile-menu");
