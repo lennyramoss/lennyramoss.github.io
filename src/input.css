@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  /* Deja lugar para el header fijo (h-16) al saltar a una sección */
+  scroll-padding-top: 4rem;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
